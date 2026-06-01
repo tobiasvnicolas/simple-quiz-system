@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="es"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quiz parcial</title><link rel="stylesheet" href="/_astro/index.D5cbBa7I.css"></head> <body> <div class="page"> <header class="hero"> <h1>Quiz parcial</h1> <p>Practica para el parcial con preguntas variadas.</p> </header> <main> <div class="container">  <section class="quiz" data-astro-cid-j7pv25f6> <header class="quiz-header" data-astro-cid-j7pv25f6> <div data-astro-cid-j7pv25f6> <p class="eyebrow" data-astro-cid-j7pv25f6>Modo estudio</p> <h2 data-astro-cid-j7pv25f6>Practica interactiva</h2> </div> <div id="progress" class="progress" data-astro-cid-j7pv25f6></div> </header> <div id="question-host" class="question-host" data-astro-cid-j7pv25f6></div> <footer class="nav" data-astro-cid-j7pv25f6> <button id="prev" class="btn ghost" type="button" data-astro-cid-j7pv25f6>Anterior</button> <button id="next" class="btn" type="button" data-astro-cid-j7pv25f6>Siguiente</button> </footer> </section> <script type="module">const questionsJson = "{\"title\":\"Quiz parcial\",\"questions\":[{\"id\":\"mc-1\",\"type\":\"multiple_choice\",\"prompt\":\"Que describe mejor a una red neuronal artificial?\",\"multi\":false,\"options\":[{\"id\":\"a\",\"text\":\"Un modelo inspirado en neuronas biologicas\",\"correct\":true},{\"id\":\"b\",\"text\":\"Un algoritmo de ordenamiento\",\"correct\":false},{\"id\":\"c\",\"text\":\"Un sistema de archivos distribuido\",\"correct\":false},{\"id\":\"d\",\"text\":\"Un compilador de codigo\",\"correct\":false}]},{\"id\":\"code-1\",\"type\":\"code_group\",\"title\":\"Analisis de codigo\",\"code\":\"function step(x) {\\n  return x > 0 ? 1 : 0;\\n}\\n\\nfunction predict(weights, bias, input) {\\n  let sum = bias;\\n  for (let i = 0; i < input.length; i++) {\\n    sum += weights[i] * input[i];\\n  }\\n  return step(sum);\\n}\",\"children\":[{\"id\":\"code-1-q1\",\"type\":\"code_mc\",\"prompt\":\"Que hace la funcion step?\",\"multi\":false,\"options\":[{\"id\":\"a\",\"text\":\"Devuelve 1 si x es positivo, si no 0\",\"correct\":true},{\"id\":\"b\",\"text\":\"Devuelve el valor absoluto de x\",\"correct\":false},{\"id\":\"c\",\"text\":\"Normaliza el vector de entrada\",\"correct\":false}]},{\"id\":\"code-1-q2\",\"type\":\"code_mc\",\"prompt\":\"Que representa sum en predict?\",\"multi\":false,\"options\":[{\"id\":\"a\",\"text\":\"La suma ponderada de las entradas mas el bias\",\"correct\":true},{\"id\":\"b\",\"text\":\"El error acumulado de la red\",\"correct\":false},{\"id\":\"c\",\"text\":\"El numero de iteraciones\",\"correct\":false}]}]},{\"id\":\"match-1\",\"type\":\"matching\",\"prompt\":\"Une cada concepto con su definicion.\",\"pairs\":[{\"id\":\"p1\",\"question\":\"Perceptron\",\"answer\":\"Clasificador lineal simple\"},{\"id\":\"p2\",\"question\":\"Backpropagation\",\"answer\":\"Algoritmo de ajuste de pesos\"},{\"id\":\"p3\",\"question\":\"Epoch\",\"answer\":\"Recorrido completo del dataset\"}]}]}";
+
+    const DATA = JSON.parse(questionsJson);
+    const state = { index: 0, childIndex: 0 };
+    const host = document.getElementById("question-host");
+    const progress = document.getElementById("progress");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const topLevel = DATA.questions ?? [];
+
+    let currentCodeGroupId = null;
+    let currentChildHost = null;
+    let activeCleanup = null;
+
+    const clearActiveCleanup = () => {
+      if (typeof activeCleanup === "function") {
+        activeCleanup();
+      }
+      activeCleanup = null;
+    };
+
+    const escapeHtml = (value) =>
+      value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+
+    const renderMultipleChoice = (question, targetEl) => {
+      const inputType = question.multi ? "checkbox" : "radio";
+      const groupName = `q-${question.id}`;
+
+      targetEl.innerHTML = `
+        <div class="question">
+          <p class="prompt">${escapeHtml(question.prompt)}</p>
+          <ul class="options">
+            ${question.options
+              .map(
+                (opt) => `
+                  <li>
+                    <label class="option">
+                      <input
+                        type="${inputType}"
+                        name="${groupName}"
+                        data-correct="${opt.correct ? "true" : "false"}"
+                      />
+                      <span>${escapeHtml(opt.text)}</span>
+                    </label>
+                  </li>
+                `
+              )
+              .join("")}
+          </ul>
+          <p class="feedback" aria-live="polite"></p>
+          <div class="question-actions">
+            <button class="btn ghost" data-action="reset" type="button">Limpiar</button>
+            <button class="btn" data-action="check" type="button">Comprobar</button>
+          </div>
+        </div>
+      `;
+
+      const checkBtn = targetEl.querySelector('[data-action="check"]');
+      const resetBtn = targetEl.querySelector('[data-action="reset"]');
+      const inputs = [...targetEl.querySelectorAll("input")];
+      const feedback = targetEl.querySelector(".feedback");
+
+      const clearMarks = () => {
+        targetEl.querySelectorAll(".option").forEach((label) => {
+          label.classList.remove("is-correct", "is-wrong", "is-missed");
+        });
+        if (feedback) {
+          feedback.textContent = "";
+          feedback.classList.remove("is-correct", "is-wrong");
+        }
+      };
+
+      checkBtn?.addEventListener("click", () => {
+        clearMarks();
+        const correctInputs = inputs.filter(
+          (input) => input.dataset.correct === "true"
+        );
+        const selected = inputs.filter((input) => input.checked);
+        const selectedCorrect = selected.filter(
+          (input) => input.dataset.correct === "true"
+        );
+        const selectedWrong = selected.filter(
+          (input) => input.dataset.correct !== "true"
+        );
+        const missedCorrect = correctInputs.filter((input) => !input.checked);
+
+        inputs.forEach((input) => {
+          const label = input.closest(".option");
+          if (!label) return;
+          const isCorrect = input.dataset.correct === "true";
+          if (input.checked && !isCorrect) label.classList.add("is-wrong");
+          if (input.checked && isCorrect) label.classList.add("is-correct");
+          if (!input.checked && isCorrect) label.classList.add("is-missed");
+        });
+
+        if (feedback) {
+          const totalCorrect = correctInputs.length;
+          const isAllCorrect =
+            selectedWrong.length === 0 && missedCorrect.length === 0;
+          feedback.textContent = isAllCorrect
+            ? `Bien! ${selectedCorrect.length}/${totalCorrect} correctas.`
+            : `Revisa: ${selectedCorrect.length}/${totalCorrect} correctas.`;
+          feedback.classList.toggle("is-correct", isAllCorrect);
+          feedback.classList.toggle("is-wrong", !isAllCorrect);
+        }
+      });
+
+      resetBtn?.addEventListener("click", () => {
+        inputs.forEach((input) => {
+          input.checked = false;
+        });
+        clearMarks();
+      });
+    };
+
+    const renderMatching = (question) => {
+      const pairs = question.pairs ?? [];
+      const leftItems = pairs.map((pair) => ({ id: pair.id, text: pair.question }));
+      const rightItems = pairs.map((pair) => ({ id: pair.id, text: pair.answer }));
+      const shuffledRight = [...rightItems].sort(() => Math.random() - 0.5);
+
+      host.innerHTML = `
+        <div class="question">
+          <p class="prompt">${escapeHtml(question.prompt)}</p>
+          <div class="matching" id="match-area">
+            <div class="match-col">
+              ${leftItems
+                .map(
+                  (item) =>
+                    `<button class="match-item" data-left="${item.id}" type="button">${escapeHtml(item.text)}</button>`
+                )
+                .join("")}
+            </div>
+            <div class="match-col">
+              ${shuffledRight
+                .map(
+                  (item) =>
+                    `<button class="match-item" data-right="${item.id}" type="button">${escapeHtml(item.text)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <p class="feedback" aria-live="polite"></p>
+          <div class="question-actions">
+            <button class="btn ghost" data-action="reset" type="button">Limpiar</button>
+          </div>
+        </div>
+      `;
+
+      const leftButtons = [...host.querySelectorAll("[data-left]")];
+      const rightButtons = [...host.querySelectorAll("[data-right]")];
+      const resetBtn = host.querySelector('[data-action="reset"]');
+      const feedback = host.querySelector(".feedback");
+      const palette = [
+        "#f5c542",
+        "#3bd1c8",
+        "#ff8b5c",
+        "#6f8cff",
+        "#e36ee0",
+        "#66c96f",
+        "#f06464",
+        "#9b7ad9"
+      ];
+      let pending = null;
+      let colorIndex = 0;
+
+      const clearPending = () => {
+        leftButtons.forEach((btn) => btn.classList.remove("is-active"));
+        rightButtons.forEach((btn) => btn.classList.remove("is-active"));
+        pending = null;
+      };
+
+      const setFeedback = (message, isCorrect) => {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.classList.toggle("is-correct", isCorrect);
+        feedback.classList.toggle("is-wrong", !isCorrect);
+      };
+
+      const markWrong = (a, b) => {
+        a.classList.add("is-wrong");
+        b.classList.add("is-wrong");
+        setTimeout(() => {
+          a.classList.remove("is-wrong");
+          b.classList.remove("is-wrong");
+        }, 600);
+      };
+
+      const markMatched = (a, b) => {
+        const color = palette[colorIndex % palette.length];
+        colorIndex += 1;
+        [a, b].forEach((btn) => {
+          btn.classList.add("is-matched");
+          btn.style.setProperty("--match-color", color);
+          btn.disabled = true;
+        });
+      };
+
+      const handlePair = (first, second) => {
+        const leftEl = first.dataset.left ? first : second;
+        const rightEl = first.dataset.right ? first : second;
+        const isCorrect = leftEl.dataset.left === rightEl.dataset.right;
+        if (isCorrect) {
+          markMatched(leftEl, rightEl);
+          setFeedback("Correcto! Union confirmada.", true);
+        } else {
+          markWrong(leftEl, rightEl);
+          setFeedback("No coincide. Prueba otra combinacion.", false);
+        }
+      };
+
+      const handleClick = (button) => {
+        if (button.disabled) return;
+        const side = button.dataset.left ? "left" : "right";
+        if (!pending) {
+          clearPending();
+          pending = { side, button };
+          button.classList.add("is-active");
+          return;
+        }
+
+        if (pending.button === button) {
+          clearPending();
+          return;
+        }
+
+        if (pending.side === side) {
+          clearPending();
+          pending = { side, button };
+          button.classList.add("is-active");
+          return;
+        }
+
+        handlePair(pending.button, button);
+        clearPending();
+      };
+
+      leftButtons.forEach((button) => {
+        button.addEventListener("click", () => handleClick(button));
+      });
+
+      rightButtons.forEach((button) => {
+        button.addEventListener("click", () => handleClick(button));
+      });
+
+      resetBtn?.addEventListener("click", () => {
+        [...leftButtons, ...rightButtons].forEach((btn) => {
+          btn.classList.remove("is-active", "is-matched", "is-wrong");
+          btn.disabled = false;
+          btn.style.removeProperty("--match-color");
+        });
+        clearPending();
+        colorIndex = 0;
+        if (feedback) {
+          feedback.textContent = "";
+          feedback.classList.remove("is-correct", "is-wrong");
+        }
+      });
+    };
+
+    const renderCodeGroup = (group, child) => {
+      if (currentCodeGroupId !== group.id) {
+        host.innerHTML = `
+          <div class="code-group">
+            <div class="code-header">
+              <span class="tag">Codigo base</span>
+              <h3>${escapeHtml(group.title ?? "Codigo")}</h3>
+            </div>
+            <pre class="code-block"><code>${escapeHtml(group.code)}</code></pre>
+            <div id="code-child" class="code-child"></div>
+          </div>
+        `;
+        currentCodeGroupId = group.id;
+        currentChildHost = host.querySelector("#code-child");
+      }
+
+      if (currentChildHost) {
+        renderMultipleChoice(child, currentChildHost);
+      }
+    };
+
+    const renderQuestion = () => {
+      clearActiveCleanup();
+      if (!topLevel.length) {
+        host.innerHTML = "<p>No hay preguntas cargadas.</p>";
+        return;
+      }
+
+      const item = topLevel[state.index];
+      if (item.type === "code_group") {
+        const child = item.children[state.childIndex];
+        renderCodeGroup(item, child);
+      } else {
+        currentCodeGroupId = null;
+        currentChildHost = null;
+        if (item.type === "matching") {
+          renderMatching(item);
+        } else {
+          renderMultipleChoice(item, host);
+        }
+      }
+
+      updateProgress();
+      updateNavButtons();
+    };
+
+    const updateProgress = () => {
+      const item = topLevel[state.index];
+      let text = `Pregunta ${state.index + 1} de ${topLevel.length}`;
+      if (item?.type === "code_group") {
+        text += ` · Subpregunta ${state.childIndex + 1} de ${item.children.length}`;
+      }
+      progress.textContent = text;
+    };
+
+    const updateNavButtons = () => {
+      const atFirst = state.index === 0 && state.childIndex === 0;
+      const lastItem = topLevel[topLevel.length - 1];
+      const atLast =
+        state.index === topLevel.length - 1 &&
+        (lastItem?.type !== "code_group" ||
+          state.childIndex === lastItem.children.length - 1);
+
+      prevBtn.disabled = atFirst;
+      nextBtn.disabled = atLast;
+    };
+
+    const goNext = () => {
+      const item = topLevel[state.index];
+      if (item.type === "code_group" && state.childIndex < item.children.length - 1) {
+        state.childIndex += 1;
+        renderQuestion();
+        return;
+      }
+
+      if (state.index < topLevel.length - 1) {
+        state.index += 1;
+        state.childIndex = 0;
+        renderQuestion();
+      }
+    };
+
+    const goPrev = () => {
+      const item = topLevel[state.index];
+      if (item.type === "code_group" && state.childIndex > 0) {
+        state.childIndex -= 1;
+        renderQuestion();
+        return;
+      }
+
+      if (state.index > 0) {
+        state.index -= 1;
+        const prevItem = topLevel[state.index];
+        state.childIndex =
+          prevItem.type === "code_group" ? prevItem.children.length - 1 : 0;
+        renderQuestion();
+      }
+    };
+
+    prevBtn.addEventListener("click", goPrev);
+    nextBtn.addEventListener("click", goNext);
+
+    renderQuestion();
+  </script>   </div> </main> </div> </body></html>

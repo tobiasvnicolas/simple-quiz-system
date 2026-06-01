@@ -1,0 +1,426 @@
+{
+  "title": "Quiz Parcial - Sistemas Inteligentes",
+  "questions": [
+    {
+      "id": "mc-1",
+      "type": "multiple_choice",
+      "prompt": "¿Qué es el aprendizaje no supervisado?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Aprendizaje donde no se parte de etiquetas dadas, buscando estructuras en los datos.", "correct": true },
+        { "id": "b", "text": "Aprendizaje que utiliza un meta-modelo para combinar múltiples predicciones.", "correct": false },
+        { "id": "c", "text": "Aprendizaje donde se entrena iterativamente usando los errores del modelo anterior.", "correct": false },
+        { "id": "d", "text": "Aprendizaje basado en recompensas y castigos en un entorno interactivo y simulado.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-2",
+      "type": "multiple_choice",
+      "prompt": "¿Qué devuelve normalmente un algoritmo de clustering?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Una serie de reglas if-else estructuradas de forma jerárquica.", "correct": false },
+        { "id": "b", "text": "Una asignación de instancias a grupos encontrados, como una etiqueta de cluster.", "correct": true },
+        { "id": "c", "text": "Un vector de pesos optimizado por el método de descenso de gradiente.", "correct": false },
+        { "id": "d", "text": "Un valor continuo estimado que predice la variable objetivo.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-3",
+      "type": "multiple_choice",
+      "prompt": "¿Qué idea fundamental utiliza el algoritmo K-Means?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Agrupa puntos según su densidad local y margina las zonas dispersas como ruido.", "correct": false },
+        { "id": "b", "text": "Construye una jerarquía de clusters fusionando iterativamente los más cercanos.", "correct": false },
+        { "id": "c", "text": "Proyecta los datos a un subespacio de menor dimensión maximizando la varianza.", "correct": false },
+        { "id": "d", "text": "Busca k centroides y asigna cada punto al centroide más cercano, iterando hasta converger.", "correct": true }
+      ]
+    },
+    {
+      "id": "mc-4",
+      "type": "multiple_choice",
+      "prompt": "¿Para qué se usa comúnmente el método del codo en clustering?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Para determinar el radio de vecindad (eps) óptimo al utilizar DBSCAN.", "correct": false },
+        { "id": "b", "text": "Para detener el entrenamiento de una red neuronal cuando el error en validación aumenta.", "correct": false },
+        { "id": "c", "text": "Para elegir una cantidad razonable de clusters en K-Means observando la inercia.", "correct": true },
+        { "id": "d", "text": "Para calcular analíticamente la pérdida en modelos de regresión lineal.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-5",
+      "type": "multiple_choice",
+      "prompt": "¿Qué ventaja conceptual tiene DBSCAN frente a K-Means?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Siempre garantiza la convergencia más rápida independientemente del volumen del dataset.", "correct": false },
+        { "id": "b", "text": "Es el único enfoque capaz de procesar de manera natural imágenes y series temporales.", "correct": false },
+        { "id": "c", "text": "Puede detectar formas no esféricas, agrupa por densidad y es capaz de clasificar instancias como ruido.", "correct": true },
+        { "id": "d", "text": "No requiere de parámetros iniciales y encuentra automáticamente el número de componentes principales.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-6",
+      "type": "multiple_choice",
+      "prompt": "¿En qué consiste la reducción de dimensionalidad?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Transformar datos a una representación de menor dimensión intentando conservar información relevante.", "correct": true },
+        { "id": "b", "text": "Eliminar de forma sistemática filas enteras del dataset que presenten valores atípicos (outliers).", "correct": false },
+        { "id": "c", "text": "Disminuir la cantidad de capas ocultas en una red neuronal profunda para mitigar el sobreajuste.", "correct": false },
+        { "id": "d", "text": "Agrupar todas las instancias redundantes en exactamente dos clusters para acelerar su procesamiento.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-7",
+      "type": "multiple_choice",
+      "prompt": "¿Qué es PCA (Análisis de Componentes Principales)?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Un método estocástico diseñado específicamente para preservar vecindades al visualizar datos.", "correct": false },
+        { "id": "b", "text": "Un método heurístico para reemplazar características continuas por valores categóricos u ordinales.", "correct": false },
+        { "id": "c", "text": "Un esquema de ensambles que entrena numerosos estimadores base de manera paralela.", "correct": false },
+        { "id": "d", "text": "Un método que busca direcciones lineales que explican la mayor varianza posible en los datos.", "correct": true }
+      ]
+    },
+    {
+      "id": "mc-8",
+      "type": "multiple_choice",
+      "prompt": "¿Qué técnica utiliza el principio de \"bagging\" en ensambles?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Entrenar modelos en secuencia, corrigiendo los errores que cometió el predictor anterior.", "correct": false },
+        { "id": "b", "text": "Usar las predicciones combinadas de modelos base para posteriormente entrenar un meta-modelo.", "correct": false },
+        { "id": "c", "text": "Entrenar modelos en paralelo sobre submuestras o variaciones de los datos y promediar o votar sus predicciones.", "correct": true },
+        { "id": "d", "text": "Reducir el espacio dimensional de los datos proyectándolos sobre las combinaciones de menor inercia.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-9",
+      "type": "multiple_choice",
+      "prompt": "¿En qué consiste la estrategia de \"boosting\"?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Entrenar múltiples árboles en paralelo utilizando remuestreo de datos con reemplazo (bootstrapping).", "correct": false },
+        { "id": "b", "text": "Entrenar modelos en secuencia, donde cada nuevo modelo intenta corregir activamente los errores de los anteriores.", "correct": true },
+        { "id": "c", "text": "Desactivar de forma aleatoria un porcentaje de los predictores durante el ajuste para evitar la codependencia.", "correct": false },
+        { "id": "d", "text": "Promediar las salidas finales de múltiples redes neuronales independientes mediante un ensamble simple.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-10",
+      "type": "multiple_choice",
+      "prompt": "¿Qué describe mejor a un modelo \"Random Forest\"?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Un ensamble de árboles que combina predicciones obtenidas aplicando aleatoriedad en instancias y/o features.", "correct": true },
+        { "id": "b", "text": "Un algoritmo de aprendizaje no supervisado jerárquico que estructura sus resultados en un dendrograma.", "correct": false },
+        { "id": "c", "text": "Una red neuronal recurrente muy profunda especializada en procesar información tabular ordenada.", "correct": false },
+        { "id": "d", "text": "Un modelo lineal modificado que impone una penalización tanto L1 como L2 en la selección de hiperparámetros.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-11",
+      "type": "multiple_choice",
+      "prompt": "¿Para qué resulta esencial usar una función de activación no lineal (ej. ReLU) en las capas ocultas?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Para evitar el cuello de botella computacional al cargar grandes tensores de datos en memoria.", "correct": false },
+        { "id": "b", "text": "Para asegurar que las predicciones de la red queden estrictamente acotadas en un rango de 0 a 1.", "correct": false },
+        { "id": "c", "text": "Para que la red pueda aprender representaciones y patrones no lineales sin colapsar a una simple transformación lineal.", "correct": true },
+        { "id": "d", "text": "Para calcular correctamente el gradiente de error cruzado durante la pasada hacia atrás (backpropagation).", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-12",
+      "type": "multiple_choice",
+      "prompt": "¿Cuál es el objetivo principal de la técnica Dropout?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Eliminar directamente del dataset aquellas observaciones donde la red presente una pérdida inusualmente alta.", "correct": false },
+        { "id": "b", "text": "Detener de inmediato el entrenamiento de la red si el accuracy de validación desciende consecutivamente.", "correct": false },
+        { "id": "c", "text": "Reducir la magnitud de la tasa de aprendizaje progresivamente en épocas avanzadas para lograr convergencia.", "correct": false },
+        { "id": "d", "text": "Apagar de forma aleatoria neuronas durante el entrenamiento como mecanismo de regularización y evitar codependencia.", "correct": true }
+      ]
+    },
+    {
+      "id": "mc-13",
+      "type": "multiple_choice",
+      "prompt": "En clasificación multiclase excluyente (donde solo hay una clase correcta posible), ¿qué salida y pérdida se usan normalmente?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Activación: sigmoid | Pérdida: binary_crossentropy.", "correct": false },
+        { "id": "b", "text": "Activación: softmax | Pérdida: categorical_crossentropy.", "correct": true },
+        { "id": "c", "text": "Activación: lineal | Pérdida: mean_squared_error.", "correct": false },
+        { "id": "d", "text": "Activación: relu | Pérdida: mean_absolute_error.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-14",
+      "type": "multiple_choice",
+      "prompt": "¿Cómo se identifica principalmente el problema de \"overfitting\" observando curvas de entrenamiento?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Cuando la métrica de error en entrenamiento no disminuye ni mejora desde la primera época ajustada.", "correct": false },
+        { "id": "b", "text": "Cuando los gradientes retropropagados a las primeras capas tienden a cero y congelan el aprendizaje.", "correct": false },
+        { "id": "c", "text": "Cuando la pérdida de entrenamiento disminuye considerablemente, pero la de validación empeora o sube.", "correct": true },
+        { "id": "d", "text": "Cuando la red requiere más recursos de hardware que los inicialmente preestablecidos para el lote de datos.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-15",
+      "type": "multiple_choice",
+      "prompt": "¿Por qué una Red Neuronal Convolucional (CNN) es ideal para manejar imágenes?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Porque aplica algoritmos aglomerativos para agrupar dinámicamente píxeles cercanos de intensidades similares.", "correct": false },
+        { "id": "b", "text": "Porque trata la imagen secuencialmente píxel a píxel implementando memorias a corto y largo plazo.", "correct": false },
+        { "id": "c", "text": "Porque conecta densamente cada canal RGB directamente hacia la salida unificando los pesos de la red.", "correct": false },
+        { "id": "d", "text": "Porque emplea filtros o convoluciones que explotan la localidad espacial y reconocen patrones locales de forma eficiente.", "correct": true }
+      ]
+    },
+    {
+      "id": "mc-16",
+      "type": "multiple_choice",
+      "prompt": "¿Qué tarea realiza la capa \"MaxPooling\" en el contexto de una arquitectura CNN?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Reduce las dimensiones espaciales resumiendo activaciones locales mediante la selección de los valores más fuertes.", "correct": true },
+        { "id": "b", "text": "Aumenta la resolución final del mapa de características aplicando un borde de ceros (padding artificial).", "correct": false },
+        { "id": "c", "text": "Transforma forzosamente cualquier matriz multidimensional directamente en un vector lineal plano de salidas discretas.", "correct": false },
+        { "id": "d", "text": "Aplica una técnica que detiene las actualizaciones del gradiente cuando alcanzan un máximo establecido durante el backpropagation.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-17",
+      "type": "multiple_choice",
+      "prompt": "¿En qué se basa el \"Data Augmentation\" aplicado a conjuntos de datos visuales?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "En fusionar las etiquetas predictivas de dos fuentes de datos complementarios mediante la unión de sus características.", "correct": false },
+        { "id": "b", "text": "En utilizar de manera iterativa un meta-modelo de boosting para etiquetar aquellas imágenes que provienen del set de prueba.", "correct": false },
+        { "id": "c", "text": "En generar sintéticamente variaciones realistas del entrenamiento (ej. pequeñas rotaciones o recortes) para ganar robustez.", "correct": true },
+        { "id": "d", "text": "En redimensionar temporalmente la cantidad de canales de la imagen (de RGB a escala de grises) antes del pase final.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-18",
+      "type": "multiple_choice",
+      "prompt": "¿Qué distinción fundamental posee una Red Neuronal Recurrente (RNN)?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Construye sus cálculos basándose estrictamente en capas completamente densas donde el orden no tiene injerencia.", "correct": false },
+        { "id": "b", "text": "Procesa secuencias integrando la información paso a paso, conservando además un estado oculto que guarda el pasado.", "correct": true },
+        { "id": "c", "text": "Reduce drásticamente el espacio paramétrico al compartir tensores convolucionales independientes del tiempo histórico.", "correct": false },
+        { "id": "d", "text": "Funciona aplanando paralelamente la totalidad de una serie de tiempo en un solo gran vector desde la primera capa.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-19",
+      "type": "multiple_choice",
+      "prompt": "Al procesar texto usando Deep Learning, ¿a qué nos referimos cuando hablamos de un \"embedding\"?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Al mecanismo arquitectónico que permite obviar capas secuenciales intermedias para frenar desvanecimientos.", "correct": false },
+        { "id": "b", "text": "A una red de filtros aplicados sobre cadenas de bits generadas usando una codificación rígida tipo one-hot.", "correct": false },
+        { "id": "c", "text": "A la heurística utilizada para fragmentar eficientemente largos párrafos de texto libre a sus constituyentes mínimos.", "correct": false },
+        { "id": "d", "text": "A una representación vectorial densa, con dimensiones semánticas, de un token o elemento categórico discreto.", "correct": true }
+      ]
+    },
+    {
+      "id": "mc-20",
+      "type": "multiple_choice",
+      "prompt": "¿Cuál es el propósito central del mecanismo de atención (Attention) en procesamiento de secuencias?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Permitir que el modelo asigne dinámicamente un peso a diferentes partes de la entrada según la relevancia que tienen para generar la salida.", "correct": true },
+        { "id": "b", "text": "Erradicar los inconvenientes inherentes a fallos de almacenamiento en caché durante las multiplicaciones de matrices.", "correct": false },
+        { "id": "c", "text": "Normalizar de manera interna la varianza y media de cada lote transitorio agilizando la optimización de los pesos recurrentes.", "correct": false },
+        { "id": "d", "text": "Habilitar la predicción simultánea de múltiples variables omitiendo en todo momento el cálculo del error retropropagado.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-21",
+      "type": "multiple_choice",
+      "prompt": "¿Cómo funciona el algoritmo de Agglomerative Clustering (Jerárquico)?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Parte de un macro grupo global y procede partiendo dividiendo a la mitad la varianza en cada nuevo subnivel.", "correct": false },
+        { "id": "b", "text": "Usa submuestreo de densidad aleatoria descartando en el proceso toda información estructural considerada ruidosa.", "correct": false },
+        { "id": "c", "text": "Empieza considerando a cada punto individual como un clúster único para ir fusionando paso a paso los más cercanos, creando un dendrograma.", "correct": true },
+        { "id": "d", "text": "Aproxima la ubicación ideal de clústeres elípticos asumiendo que provienen de combinaciones de múltiples distribuciones Gaussianas.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-22",
+      "type": "multiple_choice",
+      "prompt": "¿Qué acción fundamental nos permite realizar un mecanismo de \"Early Stopping\"?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Forzar un corte en el algoritmo PCA una vez que se recupera automáticamente el 90% de la variabilidad observada en un lote.", "correct": false },
+        { "id": "b", "text": "Prevenir un ajuste excesivo del modelo al frenar las etapas de entrenamiento cuando detectamos que la métrica en validación deja de mejorar.", "correct": true },
+        { "id": "c", "text": "Impedir ciclos infinitos o loops descontrolados finalizando preventivamente la etapa de partición cuando se usa un K-Means.", "correct": false },
+        { "id": "d", "text": "Interrumpir el paso de evaluación final de los modelos no supervisados cuando los centroides muestran demasiada inestabilidad.", "correct": false }
+      ]
+    },
+    {
+      "id": "mc-23",
+      "type": "multiple_choice",
+      "prompt": "Si en las curvas de entrenamiento la pérdida de validación (val_loss) y la de entrenamiento (train_loss) siguen altas y parecidas tras varias épocas, ¿qué problema sugiere?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Underfitting, el modelo no logra aprender bien ni entrenamiento ni validación.", "correct": true },
+        { "id": "b", "text": "Overfitting, el modelo memorizó los datos de entrenamiento pero falla en datos nuevos.", "correct": false },
+        { "id": "c", "text": "Fuga de datos (data leakage), la validación contiene ejemplos del conjunto de entrenamiento.", "correct": false },
+        { "id": "d", "text": "Exploding gradients, los pesos del modelo crecieron de forma descontrolada.", "correct": false }
+      ]
+    },
+    {
+      "id": "match-2",
+      "type": "matching",
+      "prompt": "Une cada situación con el método de clustering más adecuado.",
+      "pairs": [
+        {
+          "id": "p1",
+          "question": "Clusters compactos/esféricos",
+          "answer": "K-Means"
+        },
+        {
+          "id": "p2",
+          "question": "Datos con forma de dos lunas",
+          "answer": "DBSCAN"
+        },
+        {
+          "id": "p3",
+          "question": "Visualizar una jerarquía de fusiones",
+          "answer": "Agglomerative Clustering"
+        }
+      ]
+    },
+    {
+      "id": "match-3",
+      "type": "matching",
+      "prompt": "Une cada tipo de ensamble con su descripción conceptual.",
+      "pairs": [
+        {
+          "id": "p1",
+          "question": "Entrena modelos en secuencia para corregir errores anteriores",
+          "answer": "BOOSTING"
+        },
+        {
+          "id": "p2",
+          "question": "Combina predicciones por voto o promedio sin meta-modelo",
+          "answer": "VOTING"
+        },
+        {
+          "id": "p3",
+          "question": "Usa predicciones base para entrenar otro modelo que combina",
+          "answer": "STACKING"
+        },
+        {
+          "id": "p4",
+          "question": "Entrena modelos sobre submuestras o variaciones de datos",
+          "answer": "BAGGING"
+        }
+      ]
+    },
+    {
+      "id": "code-1",
+      "type": "code_group",
+      "title": "Interpretación de código: K-Means",
+      "code": "X_scaled = scaler.fit_transform(X)\nmodelo = KMeans(n_clusters=4, random_state=0)\ngrupos = modelo.fit_predict(X_scaled)",
+      "children": [
+        {
+          "id": "code-1-q1",
+          "type": "code_mc",
+          "prompt": "¿Por qué no aparece 'y' en la función fit_predict?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "Porque es un método no supervisado: busca estructura en X sin etiquetas de clase.", "correct": true },
+            { "id": "b", "text": "Porque las etiquetas de clase se deducen automáticamente del parámetro n_clusters.", "correct": false },
+            { "id": "c", "text": "Porque K-Means es un algoritmo de aprendizaje por refuerzo.", "correct": false },
+            { "id": "d", "text": "Porque el escalador ya ha incorporado las variables objetivo en la transformación previa.", "correct": false }
+          ]
+        },
+        {
+          "id": "code-1-q2",
+          "type": "code_mc",
+          "prompt": "¿Por qué se escala la variable X antes de aplicar el algoritmo?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "Porque usa distancias y una variable con escala mayor podría dominar la asignación a clusters.", "correct": true },
+            { "id": "b", "text": "Para reducir la dimensionalidad de los datos a 2 o 3 componentes principales.", "correct": false },
+            { "id": "c", "text": "Para convertir todas las variables categóricas en valores numéricos.", "correct": false },
+            { "id": "d", "text": "Para aumentar el número total de instancias mediante data augmentation.", "correct": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code-2",
+      "type": "code_group",
+      "title": "Interpretación de código: Red Densa",
+      "code": "model = keras.Sequential([\n    keras.layers.Dense(64, activation=\"relu\", input_shape=(20,)),\n    keras.layers.Dropout(0.3),\n    keras.layers.Dense(1)\n])",
+      "children": [
+        {
+          "id": "code-2-q1",
+          "type": "code_mc",
+          "prompt": "¿Qué sugiere la capa Dense(1) al final del modelo?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "Que el modelo produce una salida por instancia, típica de clasificación binaria o regresión.", "correct": true },
+            { "id": "b", "text": "Que el modelo está diseñado para clasificar entre 10 y 64 clases mutuamente excluyentes.", "correct": false },
+            { "id": "c", "text": "Que el modelo aplica un único filtro convolucional sobre los datos de entrada.", "correct": false },
+            { "id": "d", "text": "Que la red está forzada a conservar solo el 1% de la varianza original de los datos.", "correct": false }
+          ]
+        },
+        {
+          "id": "code-2-q2",
+          "type": "code_mc",
+          "prompt": "¿Qué hace la capa Dropout(0.3) durante el entrenamiento?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "Apaga aleatoriamente una proporción (30%) de unidades para regularizar el aprendizaje.", "correct": true },
+            { "id": "b", "text": "Elimina el 30% de los datos de entrada que presenten valores anómalos o atípicos.", "correct": false },
+            { "id": "c", "text": "Reduce la tasa de aprendizaje un 30% en cada época para estabilizar el gradiente.", "correct": false },
+            { "id": "d", "text": "Convierte el 30% de las variables continuas en variables categóricas temporalmente.", "correct": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code-3",
+      "type": "code_group",
+      "title": "Interpretación de código: CNN",
+      "code": "model = keras.Sequential([\n    keras.layers.Conv2D(32, (3, 3), activation=\"relu\", input_shape=(64, 64, 3)),\n    keras.layers.MaxPooling2D((2, 2)),\n    keras.layers.Flatten(),\n    keras.layers.Dense(10)\n])",
+      "children": [
+        {
+          "id": "code-3-q1",
+          "type": "code_mc",
+          "prompt": "¿Qué representa el número 3 en input_shape=(64, 64, 3)?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "Los tres canales de color (usualmente RGB) de la imagen de entrada.", "correct": true },
+            { "id": "b", "text": "La cantidad de clases posibles a predecir por el modelo en la capa de salida.", "correct": false },
+            { "id": "c", "text": "El número de capas convolucionales totales que posee la arquitectura del modelo.", "correct": false },
+            { "id": "d", "text": "El tamaño del filtro o kernel (3x3) aplicado sobre cada región de la imagen.", "correct": false }
+          ]
+        },
+        {
+          "id": "code-3-q2",
+          "type": "code_mc",
+          "prompt": "¿Qué función cumple la capa Flatten()?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "Convierte mapas multidimensionales espaciales en un vector para conectarlo con las capas densas.", "correct": true },
+            { "id": "b", "text": "Reduce las dimensiones espaciales de la imagen resumiendo las activaciones locales.", "correct": false },
+            { "id": "c", "text": "Combina los distintos modelos base del ensamble para obtener una única predicción.", "correct": false },
+            { "id": "d", "text": "Introduce aleatoriedad explícita en los tensores para actuar como regularizador.", "correct": false }
+          ]
+        }
+      ]
+    }
+  ]
+}

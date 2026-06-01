@@ -1,0 +1,667 @@
+---
+import Layout from "../components/Layout.astro";
+import questionsData from "../data/questions.json";
+
+const questionsJson = JSON.stringify(questionsData);
+---
+
+<Layout title="Quiz parcial">
+  <section class="quiz">
+    <header class="quiz-header">
+      <div>
+        <p class="eyebrow">Modo estudio</p>
+        <h2>Practica interactiva</h2>
+      </div>
+      <div id="progress" class="progress"></div>
+    </header>
+
+    <div id="question-host" class="question-host"></div>
+
+    <footer class="nav">
+      <button id="prev" class="btn ghost" type="button">Anterior</button>
+      <button id="next" class="btn" type="button">Siguiente</button>
+    </footer>
+  </section>
+
+  <script type="module" define:vars={{ questionsJson }}>
+    const DATA = JSON.parse(questionsJson);
+    const state = { index: 0, childIndex: 0 };
+    const host = document.getElementById("question-host");
+    const progress = document.getElementById("progress");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const topLevel = DATA.questions ?? [];
+
+    let currentCodeGroupId = null;
+    let currentChildHost = null;
+    let activeCleanup = null;
+
+    const clearActiveCleanup = () => {
+      if (typeof activeCleanup === "function") {
+        activeCleanup();
+      }
+      activeCleanup = null;
+    };
+
+    const escapeHtml = (value) =>
+      value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+
+    const renderMultipleChoice = (question, targetEl) => {
+      const inputType = question.multi ? "checkbox" : "radio";
+      const groupName = `q-${question.id}`;
+
+      targetEl.innerHTML = `
+        <div class="question">
+          <p class="prompt">${escapeHtml(question.prompt)}</p>
+          <ul class="options">
+            ${question.options
+              .map(
+                (opt) => `
+                  <li>
+                    <label class="option">
+                      <input
+                        type="${inputType}"
+                        name="${groupName}"
+                        data-correct="${opt.correct ? "true" : "false"}"
+                      />
+                      <span>${escapeHtml(opt.text)}</span>
+                    </label>
+                  </li>
+                `
+              )
+              .join("")}
+          </ul>
+          <p class="feedback" aria-live="polite"></p>
+          <div class="question-actions">
+            <button class="btn ghost" data-action="reset" type="button">Limpiar</button>
+            <button class="btn" data-action="check" type="button">Comprobar</button>
+          </div>
+        </div>
+      `;
+
+      const checkBtn = targetEl.querySelector('[data-action="check"]');
+      const resetBtn = targetEl.querySelector('[data-action="reset"]');
+      const inputs = [...targetEl.querySelectorAll("input")];
+      const feedback = targetEl.querySelector(".feedback");
+
+      const clearMarks = () => {
+        targetEl.querySelectorAll(".option").forEach((label) => {
+          label.classList.remove("is-correct", "is-wrong", "is-missed");
+        });
+        if (feedback) {
+          feedback.textContent = "";
+          feedback.classList.remove("is-correct", "is-wrong");
+        }
+      };
+
+      checkBtn?.addEventListener("click", () => {
+        clearMarks();
+        const correctInputs = inputs.filter(
+          (input) => input.dataset.correct === "true"
+        );
+        const selected = inputs.filter((input) => input.checked);
+        const selectedCorrect = selected.filter(
+          (input) => input.dataset.correct === "true"
+        );
+        const selectedWrong = selected.filter(
+          (input) => input.dataset.correct !== "true"
+        );
+        const missedCorrect = correctInputs.filter((input) => !input.checked);
+
+        inputs.forEach((input) => {
+          const label = input.closest(".option");
+          if (!label) return;
+          const isCorrect = input.dataset.correct === "true";
+          if (input.checked && !isCorrect) label.classList.add("is-wrong");
+          if (input.checked && isCorrect) label.classList.add("is-correct");
+          if (!input.checked && isCorrect) label.classList.add("is-missed");
+        });
+
+        if (feedback) {
+          const totalCorrect = correctInputs.length;
+          const isAllCorrect =
+            selectedWrong.length === 0 && missedCorrect.length === 0;
+          feedback.textContent = isAllCorrect
+            ? `Bien! ${selectedCorrect.length}/${totalCorrect} correctas.`
+            : `Revisa: ${selectedCorrect.length}/${totalCorrect} correctas.`;
+          feedback.classList.toggle("is-correct", isAllCorrect);
+          feedback.classList.toggle("is-wrong", !isAllCorrect);
+        }
+      });
+
+      resetBtn?.addEventListener("click", () => {
+        inputs.forEach((input) => {
+          input.checked = false;
+        });
+        clearMarks();
+      });
+    };
+
+    const renderMatching = (question) => {
+      const pairs = question.pairs ?? [];
+      const leftItems = pairs.map((pair) => ({ id: pair.id, text: pair.question }));
+      const rightItems = pairs.map((pair) => ({ id: pair.id, text: pair.answer }));
+      const shuffledRight = [...rightItems].sort(() => Math.random() - 0.5);
+
+      host.innerHTML = `
+        <div class="question">
+          <p class="prompt">${escapeHtml(question.prompt)}</p>
+          <div class="matching" id="match-area">
+            <div class="match-header">Preguntas</div>
+            <div class="match-header">Respuestas</div>
+            <div class="match-col">
+              ${leftItems
+                .map(
+                  (item) =>
+                    `<button class="match-item" data-left="${item.id}" type="button">${escapeHtml(item.text)}</button>`
+                )
+                .join("")}
+            </div>
+            <div class="match-col">
+              ${shuffledRight
+                .map(
+                  (item) =>
+                    `<button class="match-item" data-right="${item.id}" type="button">${escapeHtml(item.text)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+          <p class="feedback" aria-live="polite"></p>
+          <div class="question-actions">
+            <button class="btn ghost" data-action="reset" type="button">Limpiar</button>
+          </div>
+        </div>
+      `;
+
+      const leftButtons = [...host.querySelectorAll("[data-left]")];
+      const rightButtons = [...host.querySelectorAll("[data-right]")];
+      const resetBtn = host.querySelector('[data-action="reset"]');
+      const feedback = host.querySelector(".feedback");
+      const palette = [
+        "#f5c542",
+        "#3bd1c8",
+        "#ff8b5c",
+        "#6f8cff",
+        "#e36ee0",
+        "#66c96f",
+        "#f06464",
+        "#9b7ad9"
+      ];
+      let pending = null;
+      let colorIndex = 0;
+
+      const clearPending = () => {
+        leftButtons.forEach((btn) => btn.classList.remove("is-active"));
+        rightButtons.forEach((btn) => btn.classList.remove("is-active"));
+        pending = null;
+      };
+
+      const setFeedback = (message, isCorrect) => {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.classList.toggle("is-correct", isCorrect);
+        feedback.classList.toggle("is-wrong", !isCorrect);
+      };
+
+      const markWrong = (a, b) => {
+        a.classList.add("is-wrong");
+        b.classList.add("is-wrong");
+        setTimeout(() => {
+          a.classList.remove("is-wrong");
+          b.classList.remove("is-wrong");
+        }, 600);
+      };
+
+      const markMatched = (a, b) => {
+        const color = palette[colorIndex % palette.length];
+        colorIndex += 1;
+        [a, b].forEach((btn) => {
+          btn.classList.add("is-matched");
+          btn.style.setProperty("--match-color", color);
+          btn.disabled = true;
+        });
+      };
+
+      const handlePair = (first, second) => {
+        const leftEl = first.dataset.left ? first : second;
+        const rightEl = first.dataset.right ? first : second;
+        const isCorrect = leftEl.dataset.left === rightEl.dataset.right;
+        if (isCorrect) {
+          markMatched(leftEl, rightEl);
+          setFeedback("Correcto! Union confirmada.", true);
+        } else {
+          markWrong(leftEl, rightEl);
+          setFeedback("No coincide. Prueba otra combinacion.", false);
+        }
+      };
+
+      const handleClick = (button) => {
+        if (button.disabled) return;
+        const side = button.dataset.left ? "left" : "right";
+        if (!pending) {
+          clearPending();
+          pending = { side, button };
+          button.classList.add("is-active");
+          return;
+        }
+
+        if (pending.button === button) {
+          clearPending();
+          return;
+        }
+
+        if (pending.side === side) {
+          clearPending();
+          pending = { side, button };
+          button.classList.add("is-active");
+          return;
+        }
+
+        handlePair(pending.button, button);
+        clearPending();
+      };
+
+      leftButtons.forEach((button) => {
+        button.addEventListener("click", () => handleClick(button));
+      });
+
+      rightButtons.forEach((button) => {
+        button.addEventListener("click", () => handleClick(button));
+      });
+
+      resetBtn?.addEventListener("click", () => {
+        [...leftButtons, ...rightButtons].forEach((btn) => {
+          btn.classList.remove("is-active", "is-matched", "is-wrong");
+          btn.disabled = false;
+          btn.style.removeProperty("--match-color");
+        });
+        clearPending();
+        colorIndex = 0;
+        if (feedback) {
+          feedback.textContent = "";
+          feedback.classList.remove("is-correct", "is-wrong");
+        }
+      });
+    };
+
+    const renderCodeGroup = (group, child) => {
+      if (currentCodeGroupId !== group.id) {
+        host.innerHTML = `
+          <div class="code-group">
+            <div class="code-header">
+              <span class="tag">Codigo base</span>
+              <h3>${escapeHtml(group.title ?? "Codigo")}</h3>
+            </div>
+            <pre class="code-block"><code>${escapeHtml(group.code)}</code></pre>
+            <div id="code-child" class="code-child"></div>
+          </div>
+        `;
+        currentCodeGroupId = group.id;
+        currentChildHost = host.querySelector("#code-child");
+      }
+
+      if (currentChildHost) {
+        renderMultipleChoice(child, currentChildHost);
+      }
+    };
+
+    const renderQuestion = () => {
+      clearActiveCleanup();
+      if (!topLevel.length) {
+        host.innerHTML = "<p>No hay preguntas cargadas.</p>";
+        return;
+      }
+
+      const item = topLevel[state.index];
+      if (item.type === "code_group") {
+        const child = item.children[state.childIndex];
+        renderCodeGroup(item, child);
+      } else {
+        currentCodeGroupId = null;
+        currentChildHost = null;
+        if (item.type === "matching") {
+          renderMatching(item);
+        } else {
+          renderMultipleChoice(item, host);
+        }
+      }
+
+      updateProgress();
+      updateNavButtons();
+    };
+
+    const updateProgress = () => {
+      const item = topLevel[state.index];
+      let text = `Pregunta ${state.index + 1} de ${topLevel.length}`;
+      if (item?.type === "code_group") {
+        text += ` · Subpregunta ${state.childIndex + 1} de ${item.children.length}`;
+      }
+      progress.textContent = text;
+    };
+
+    const updateNavButtons = () => {
+      const atFirst = state.index === 0 && state.childIndex === 0;
+      const lastItem = topLevel[topLevel.length - 1];
+      const atLast =
+        state.index === topLevel.length - 1 &&
+        (lastItem?.type !== "code_group" ||
+          state.childIndex === lastItem.children.length - 1);
+
+      prevBtn.disabled = atFirst;
+      nextBtn.disabled = atLast;
+    };
+
+    const goNext = () => {
+      const item = topLevel[state.index];
+      if (item.type === "code_group" && state.childIndex < item.children.length - 1) {
+        state.childIndex += 1;
+        renderQuestion();
+        return;
+      }
+
+      if (state.index < topLevel.length - 1) {
+        state.index += 1;
+        state.childIndex = 0;
+        renderQuestion();
+      }
+    };
+
+    const goPrev = () => {
+      const item = topLevel[state.index];
+      if (item.type === "code_group" && state.childIndex > 0) {
+        state.childIndex -= 1;
+        renderQuestion();
+        return;
+      }
+
+      if (state.index > 0) {
+        state.index -= 1;
+        const prevItem = topLevel[state.index];
+        state.childIndex =
+          prevItem.type === "code_group" ? prevItem.children.length - 1 : 0;
+        renderQuestion();
+      }
+    };
+
+    prevBtn.addEventListener("click", goPrev);
+    nextBtn.addEventListener("click", goNext);
+
+    renderQuestion();
+  </script>
+
+  <style is:global>
+    .quiz {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid #e5e8f4;
+      padding-bottom: 16px;
+    }
+
+    .quiz-header h2 {
+      margin: 6px 0 0;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: var(--ink);
+    }
+
+    .eyebrow {
+      margin: 0;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .progress {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .question-host {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .question {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .prompt {
+      font-size: 1.1rem;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .options {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: #f7f8ff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option input {
+      width: 18px;
+      height: 18px;
+    }
+
+    .option.is-correct {
+      border-color: rgba(44, 154, 106, 0.5);
+      box-shadow: 0 0 0 2px rgba(44, 154, 106, 0.2);
+    }
+
+    .option.is-wrong {
+      border-color: rgba(224, 87, 87, 0.6);
+      box-shadow: 0 0 0 2px rgba(224, 87, 87, 0.2);
+    }
+
+    .option.is-missed {
+      border-color: rgba(58, 80, 150, 0.6);
+      box-shadow: 0 0 0 2px rgba(58, 80, 150, 0.15);
+    }
+
+    .feedback {
+      margin: 0;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .feedback.is-correct {
+      color: var(--success);
+    }
+
+    .feedback.is-wrong {
+      color: var(--danger);
+    }
+
+    .question-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: #2b2500;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(245, 197, 66, 0.35);
+    }
+
+    .btn.ghost {
+      background: #eef0f9;
+      color: #2f3a5c;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .code-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .code-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    .tag {
+      background: #121a35;
+      color: #f7f2dd;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .code-block {
+      margin: 0;
+      background: #0e1428;
+      color: #e6ebff;
+      padding: 18px;
+      border-radius: 14px;
+      overflow-x: auto;
+      font-family: "IBM Plex Mono", "Courier New", monospace;
+    }
+
+    .matching {
+      position: relative;
+      display: grid;
+      gap: 14px 20px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      background: #f8f9ff;
+      padding: 16px;
+      border-radius: 16px;
+    }
+
+    .match-header {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 4px 2px 0;
+    }
+
+    .match-col {
+      display: grid;
+      gap: 10px;
+    }
+
+    .match-item {
+      border: 1px solid #e0e5f4;
+      background: #ffffff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border 0.2s ease, transform 0.2s ease;
+    }
+
+    .match-item:disabled {
+      opacity: 1;
+      cursor: default;
+      transform: none;
+    }
+
+    .match-item:hover {
+      border-color: #a9b6e8;
+      transform: translateY(-1px);
+    }
+
+    .match-item.is-active {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 2px rgba(59, 209, 200, 0.25);
+    }
+
+    .match-item.is-wrong {
+      border-color: rgba(224, 87, 87, 0.7);
+      box-shadow: 0 0 0 2px rgba(224, 87, 87, 0.2);
+    }
+
+    .match-item.is-matched {
+      background: var(--match-color, #dbe4ff);
+      border-color: var(--match-color, #dbe4ff);
+      color: #1a1f2f;
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .quiz {
+        padding: 20px;
+      }
+
+      .quiz-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .matching {
+        gap: 12px;
+      }
+
+      .match-item {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</Layout>

@@ -1,0 +1,69 @@
+{
+  "title": "Quiz parcial",
+  "questions": [
+    {
+      "id": "mc-1",
+      "type": "multiple_choice",
+      "prompt": "Que describe mejor a una red neuronal artificial?",
+      "multi": false,
+      "options": [
+        { "id": "a", "text": "Un modelo inspirado en neuronas biologicas", "correct": true },
+        { "id": "b", "text": "Un algoritmo de ordenamiento", "correct": false },
+        { "id": "c", "text": "Un sistema de archivos distribuido", "correct": false },
+        { "id": "d", "text": "Un compilador de codigo", "correct": false }
+      ]
+    },
+    {
+      "id": "code-1",
+      "type": "code_group",
+      "title": "Analisis de codigo",
+      "code": "function step(x) {\n  return x > 0 ? 1 : 0;\n}\n\nfunction predict(weights, bias, input) {\n  let sum = bias;\n  for (let i = 0; i < input.length; i++) {\n    sum += weights[i] * input[i];\n  }\n  return step(sum);\n}",
+      "children": [
+        {
+          "id": "code-1-q1",
+          "type": "code_mc",
+          "prompt": "Que hace la funcion step?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "Devuelve 1 si x es positivo, si no 0", "correct": true },
+            { "id": "b", "text": "Devuelve el valor absoluto de x", "correct": false },
+            { "id": "c", "text": "Normaliza el vector de entrada", "correct": false }
+          ]
+        },
+        {
+          "id": "code-1-q2",
+          "type": "code_mc",
+          "prompt": "Que representa sum en predict?",
+          "multi": false,
+          "options": [
+            { "id": "a", "text": "La suma ponderada de las entradas mas el bias", "correct": true },
+            { "id": "b", "text": "El error acumulado de la red", "correct": false },
+            { "id": "c", "text": "El numero de iteraciones", "correct": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match-1",
+      "type": "matching",
+      "prompt": "Une cada concepto con su definicion.",
+      "pairs": [
+        {
+          "id": "p1",
+          "question": "Perceptron",
+          "answer": "Clasificador lineal simple"
+        },
+        {
+          "id": "p2",
+          "question": "Backpropagation",
+          "answer": "Algoritmo de ajuste de pesos"
+        },
+        {
+          "id": "p3",
+          "question": "Epoch",
+          "answer": "Recorrido completo del dataset"
+        }
+      ]
+    }
+  ]
+}

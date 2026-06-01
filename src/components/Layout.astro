@@ -1,0 +1,87 @@
+---
+const { title = "Quiz" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <style is:global>
+      :root {
+        color-scheme: light;
+        --bg-1: #0b0f1a;
+        --bg-2: #1d2440;
+        --card: #ffffff;
+        --ink: #0d1220;
+        --muted: #58627a;
+        --accent: #f5c542;
+        --accent-2: #3bd1c8;
+        --danger: #e05757;
+        --success: #2c9a6a;
+        --shadow: 0 20px 60px rgba(9, 12, 24, 0.2);
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Outfit", "Trebuchet MS", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #182045 0%, var(--bg-1) 55%, #07090f 100%);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+
+      .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .hero {
+        padding: 48px 20px 10px;
+        color: #f3f5ff;
+        text-align: center;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        letter-spacing: 0.02em;
+      }
+
+      .hero p {
+        margin: 12px 0 0;
+        color: rgba(243, 245, 255, 0.8);
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        padding: 20px 20px 60px;
+      }
+
+      .container {
+        width: min(100%, 960px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <h1>{title}</h1>
+        <p>Practica para el parcial con preguntas variadas.</p>
+      </header>
+      <main>
+        <div class="container">
+          <slot />
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
